@@ -1,0 +1,54 @@
+# Python cache files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environment
+.venv/
+venv/
+env/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# IDE and editor files
+.vscode/
+.idea/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Jupyter Notebook checkpoints
+.ipynb_checkpoints/
+
+# Logs
+*.log
+
+# Temporary files
+*.tmp
+*.bak
+
+# Test and coverage reports
+.coverage
+htmlcov/
+.pytest_cache/
+
+# Streamlit secrets
+.streamlit/secrets.toml
+
+# Raw and extracted email datasets
+data/raw/
+data/extracted/
+
+# Generated processed datasets
+data/processed/*.csv
+
+# Keep additional legitimate training examples
+!data/processed/legitimate_emails.csv
+
+# Python cache (all directories)
+**/__pycache__/

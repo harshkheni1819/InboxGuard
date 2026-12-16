@@ -1,0 +1,123 @@
+
+text,label
+"Subject: Interview Invitation. Dear Candidate, We are pleased to invite you for an interview. Please confirm your availability.",0
+"Subject: Meeting Confirmation. Thank you for attending our meeting. Please find the meeting summary attached.",0
+"Subject: Job Application Received. Thank you for applying. Our HR team will review your application and contact you.",0
+"Subject: Project Update. The development team has completed the assigned tasks. Please review the progress report.",0
+"Subject: Appointment Reminder. This is a reminder that your appointment is scheduled for tomorrow.",0
+"Subject: Invoice Received. We have received your invoice and our finance team will process it shortly.",0
+"Subject: Leave Approval. Your leave request has been approved. Please contact HR if you have questions.",0
+"Subject: Account Notification. Your monthly account statement is now available. Please log in through our official website.",0
+"Subject: Training Schedule. Your employee training session is scheduled for Monday. Please confirm your attendance.",0
+"Subject: Application Status. Thank you for your interest in our company. We will update you regarding your application.",0
+"Subject: Salary Slip Available. Your salary slip for this month is available in the employee portal.",0
+"Subject: Payroll Processed. The payroll for this month has been processed successfully.",0
+"Subject: Tax Documents. Your annual tax documents are ready for download from the company portal.",0
+"Subject: Expense Reimbursement. Your travel expense reimbursement has been approved by the finance department.",0
+"Subject: Payment Confirmation. We have received your payment and updated your account balance.",0
+"Subject: Invoice Payment Due. This is a reminder that invoice 1045 is due next Friday.",0
+"Subject: Purchase Order. Your purchase order has been received and is being reviewed.",0
+"Subject: Refund Processed. Your refund has been processed and should appear in your account shortly.",0
+"Subject: Bank Statement. Your quarterly bank statement is ready for review through online banking.",0
+"Subject: Transaction Notification. A transaction was recorded on your account. Please review your account activity.",0
+"Subject: Order Confirmation. Thank you for your order. Your order number is 58321.",0
+"Subject: Shipping Update. Your package has been dispatched and is expected to arrive on Thursday.",0
+"Subject: Delivery Completed. Your package was delivered successfully.",0
+"Subject: Return Request Received. We have received your product return request and will review it.",0
+"Subject: Product Availability. The item you requested is currently available in our store.",0
+"Subject: Booking Confirmation. Your hotel booking has been confirmed for the dates requested.",0
+"Subject: Reservation Details. Your restaurant reservation is confirmed for Saturday evening.",0
+"Subject: Travel Itinerary. Please find your updated travel itinerary attached to this email.",0
+"Subject: Flight Schedule Change. Your flight departure time has changed. Please review the updated itinerary.",0
+"Subject: Subscription Renewal. Your subscription has been renewed for the next billing period.",0
+"Subject: Welcome to Our Service. Thank you for registering. Your account has been created successfully.",0
+"Subject: Password Changed. Your account password was successfully changed.",0
+"Subject: Profile Updated. Your contact information has been updated successfully.",0
+"Subject: Login Notification. A new login to your account was recorded from your registered device.",0
+"Subject: Terms Update. We have updated our service terms. Please review the changes on our website.",0
+"Subject: Customer Support Request. We have received your support request and assigned ticket number 2084.",0
+"Subject: Support Ticket Resolved. Our support team has resolved your reported issue.",0
+"Subject: Service Feedback. Thank you for sharing your feedback about our service.",0
+"Subject: Product Information. Please find the product specifications attached for your review.",0
+"Subject: Warranty Registration. Your product warranty registration has been completed.",0
+"Subject: Team Meeting. The weekly team meeting will take place on Wednesday at 10 AM.",0
+"Subject: Meeting Agenda. Please review the agenda before our scheduled discussion.",0
+"Subject: Meeting Notes. The notes from yesterday's meeting are available in the shared folder.",0
+"Subject: Schedule Updated. Your work schedule has been updated for next week.",0
+"Subject: Office Holiday. The office will remain closed on Monday due to a public holiday.",0
+"Subject: Remote Work Approval. Your request to work remotely on Friday has been approved.",0
+"Subject: Task Assignment. You have been assigned a new task in the project management system.",0
+"Subject: Task Completed. The requested development task has been completed and submitted for review.",0
+"Subject: Project Deadline. The project submission deadline is scheduled for the end of this month.",0
+"Subject: Weekly Report. Please find the team's weekly progress report attached.",0
+"Subject: Software Update. A new software update is available through the official application.",0
+"Subject: System Maintenance. Scheduled maintenance will take place on Sunday from 1 AM to 3 AM.",0
+"Subject: Server Status. All production servers are currently operating normally.",0
+"Subject: Database Backup. The scheduled database backup completed successfully.",0
+"Subject: Technical Support. Our technical team is investigating the issue you reported.",0
+"Subject: Account Access. Your employee account access has been updated by the administrator.",0
+"Subject: Training Invitation. You are invited to attend the upcoming employee training session.",0
+"Subject: Course Completion. Congratulations on completing your online training course.",0
+"Subject: Certificate Available. Your course completion certificate is ready to download.",0
+"Subject: Exam Schedule. Your examination is scheduled for Monday morning.",0
+"Subject: Assignment Submission. We have received your assignment submission.",0
+"Subject: Library Notification. The book you requested is now available for collection.",0
+"Subject: Admission Application. Your university admission application has been received.",0
+"Subject: Academic Calendar. The updated academic calendar is available on the university website.",0
+"Subject: Event Registration. Your registration for the technology conference is confirmed.",0
+"Subject: Webinar Reminder. The webinar will begin tomorrow at 2 PM.",0
+"Subject: Newsletter. Please find this month's company newsletter attached.",0
+"Subject: Policy Update. The employee handbook has been updated with revised workplace policies.",0
+"Subject: HR Document. Please review and sign the attached employment document.",0
+"Subject: Performance Review. Your annual performance review meeting is scheduled for next week.",0
+"Subject: Employee Information. Please update your emergency contact information in the HR portal.",0
+"Subject: Interview Feedback. Thank you for attending the interview. Our recruitment team will contact you with an update.",0
+"Subject: Offer Letter. Your employment offer letter is ready for review.",0
+"Subject: Onboarding Schedule. Your employee onboarding session begins on Monday.",0
+"Subject: Resignation Acknowledgment. We have received your resignation letter and will begin the formal process.",0
+"Subject: Holiday Request. Your requested vacation dates have been recorded for manager approval.",0
+"Subject: Customer Order Update. Your order is being prepared for dispatch.",0
+"Subject: Store Opening Hours. Our store hours for the holiday period are listed on our website.",0
+"Subject: Price List. Please find the updated product price list attached.",0
+"Subject: Service Appointment. Your vehicle service appointment is confirmed for Tuesday.",0
+"Subject: Maintenance Completed. The scheduled equipment maintenance has been completed.",0
+"Subject: Utility Bill. Your electricity bill for this billing period is now available online.",0
+"Subject: Insurance Policy. Your updated insurance policy document is available in your account.",0
+"Subject: Medical Appointment. Your clinic appointment is confirmed for Thursday at 9 AM.",0
+"Subject: Prescription Ready. Your prescription is ready for collection at the pharmacy.",0
+"Subject: Donation Receipt. Thank you for your donation. Your receipt is attached.",0
+"Subject: Membership Renewal. Your annual membership has been renewed successfully.",0
+"Subject: Community Event. We invite you to attend the community meeting next weekend.",0
+"Subject: Document Shared. A colleague has shared a document with you for review.",0
+"Subject: File Upload Completed. Your file has been uploaded successfully to the shared workspace.",0
+"Subject: Storage Notification. Your organization has updated its shared storage allocation.",0
+"Subject: Feedback Request. Please share your experience by completing our customer feedback survey.",0
+"Subject: Service Availability. Our support team is available during regular business hours.",0
+"Subject: Contract Review. The revised contract is ready for your review by the legal team.",0
+"Subject: Vendor Registration. Your supplier registration has been approved.",0
+"Subject: Delivery Schedule. The supplier has confirmed delivery for next Wednesday.",0
+"Subject: Budget Approval. The department budget proposal has been approved.",0
+"Subject: Monthly Business Report. The monthly business report is available in the shared company folder.",0
+"Subject: Account Statement Ready. Your monthly account statement is available for review. Thank you for using our service.",0
+"Subject: Annual Account Summary. Your annual account summary is ready. Please review the document through your regular account portal.",0
+
+"Subject: Invoice Payment Confirmation. We have received your payment for invoice 45821. Your account has been updated.",0
+"Subject: Payment Receipt. Thank you for your payment. Your receipt is available in your account dashboard.",0
+"Subject: Monthly Invoice. Your invoice for this billing period is ready for review.",0
+"Subject: Outstanding Invoice. This is a reminder that invoice 2045 remains unpaid. Please contact our finance team if you have already made the payment.",0
+"Subject: Payment Successfully Processed. Your recent payment was processed successfully. Thank you for your business.",0
+"Subject: Account Balance Update. Your latest account balance is available through your regular online account.",0
+"Subject: Quarterly Financial Report. The quarterly financial report has been published for your review.",0
+"Subject: Tax Payment Receipt. We have received your tax payment and generated the corresponding receipt.",0
+"Subject: Subscription Invoice. Your subscription invoice has been generated and is available in your billing portal.",0
+"Subject: Refund Confirmation. Your refund request has been approved and the amount will be credited to your original payment method.",0
+"Subject: Transaction Receipt. Your recent transaction has been completed. Please find the receipt attached.",0
+"Subject: Billing Information Updated. Your billing address and payment information have been updated successfully.",0
+"Subject: Finance Department Notice. The finance department has completed its monthly account reconciliation.",0
+"Subject: Vendor Invoice Received. We have received the vendor invoice and forwarded it for approval.",0
+"Subject: Payment Schedule. Your upcoming payment schedule is available in the customer portal.",0
+"Subject: Annual Statement. Your annual financial statement is ready to download from your registered account.",0
+"Subject: Invoice Correction. The corrected invoice has been prepared and sent for your records.",0
+"Subject: Bank Transfer Confirmation. Your scheduled bank transfer has been completed successfully.",0
+"Subject: Billing Cycle Completed. Your monthly billing cycle has ended and the latest invoice is available online.",0
+"Subject: Account Services Update. Your account services are active and your latest statement is available for review.",0
