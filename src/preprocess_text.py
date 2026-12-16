@@ -1,5 +1,6 @@
 
 import re
+import os
 import tempfile
 from pathlib import Path
 
@@ -25,15 +26,20 @@ OUTPUT_FILE = (
 
 
 
+
 # ============================================================
 # NLTK RESOURCE SETUP
 # ============================================================
 
-NLTK_DATA_DIR = Path(tempfile.gettempdir()) / "inboxguard_nltk_data"
+# Use the user's private home directory instead of /tmp.
+NLTK_DATA_DIR = Path.home() / "nltk_data"
 
 NLTK_DATA_DIR.mkdir(parents=True, exist_ok=True)
 
-# Tell NLTK where to look for downloaded resources.
+# Restrict directory permissions (owner only).
+os.chmod(NLTK_DATA_DIR, 0o700)
+
+# Register the directory with NLTK.
 if str(NLTK_DATA_DIR) not in nltk.data.path:
     nltk.data.path.insert(0, str(NLTK_DATA_DIR))
 
@@ -41,7 +47,7 @@ if str(NLTK_DATA_DIR) not in nltk.data.path:
 def ensure_nltk_resource(resource, package):
     """
     Check whether an NLTK resource exists.
-    Download it into a known directory if missing.
+    Download it only if missing.
     """
 
     try:
@@ -67,13 +73,48 @@ def ensure_nltk_resource(resource, package):
 
     except LookupError as error:
         raise RuntimeError(
-            f"NLTK resource could not be located after download: {package}"
+            f"NLTK resource is still unavailable: {package}"
         ) from error
 
 
-# Download only missing resources.
+# Ensure required resources exist.
 ensure_nltk_resource("corpora/stopwords", "stopwords")
 ensure_nltk_resource("corpora/wordnet", "wordnet")
+
+
+# ============================================================
+# NLP CONFIGURATION
+# ============================================================
+
+STOP_WORDS = set(stopwords.words("english"))
+
+IMPORTANT_WORDS = {
+    "won",
+    "win",
+    "free",
+    "prize",
+    "urgent",
+    "claim",
+    "click",
+    "offer",
+    "money",
+    "account",
+    "password",
+    "bank",
+    "verify",
+    "refund",
+    "login",
+    "security",
+    "confirm",
+    "not",
+    "no",
+    "never",
+}
+
+STOP_WORDS = STOP_WORDS - IMPORTANT_WORDS
+
+LEMMATIZER = WordNetLemmatizer()
+
 
 
 # ============================================================
