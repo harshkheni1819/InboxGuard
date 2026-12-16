@@ -1,5 +1,6 @@
 
 import re
+import tempfile
 from pathlib import Path
 
 import nltk
@@ -23,35 +24,90 @@ OUTPUT_FILE = (
 )
 
 
+
 # ============================================================
 # NLTK RESOURCE SETUP
 # ============================================================
 
+NLTK_DATA_DIR = Path(tempfile.gettempdir()) / "inboxguard_nltk_data"
+
+NLTK_DATA_DIR.mkdir(parents=True, exist_ok=True)
+
+# Tell NLTK where to look for downloaded resources.
+if str(NLTK_DATA_DIR) not in nltk.data.path:
+    nltk.data.path.insert(0, str(NLTK_DATA_DIR))
+
+
 def ensure_nltk_resource(resource, package):
     """
     Check whether an NLTK resource exists.
-    Download it only if it is missing.
+    Download it into a known directory if missing.
     """
 
     try:
         nltk.data.find(resource)
+        return
 
     except LookupError:
-        print(f"Downloading missing NLTK resource: {package}")
+        print(f"Downloading NLTK resource: {package}")
 
-        downloaded = nltk.download(package, quiet=True)
+    downloaded = nltk.download(
+        package,
+        download_dir=str(NLTK_DATA_DIR),
+        quiet=True
+    )
 
-        if not downloaded:
-            raise RuntimeError(
-                f"Could not download NLTK resource: {package}"
-            )
+    if not downloaded:
+        raise RuntimeError(
+            f"NLTK download failed: {package}"
+        )
 
-        try:
-            nltk.data.find(resource)
-        except LookupError as error:
-            raise RuntimeError(
-                f"NLTK resource is still unavailable: {package}"
-            ) from error
+    try:
+        nltk.data.find(resource)
+
+    except LookupError as error:
+        raise RuntimeError(
+            f"NLTK resource could not be located after download: {package}"
+        ) from error
+
+
+# Download only missing resources.
+ensure_nltk_resource("corpora/stopwords", "stopwords")
+ensure_nltk_resource("corpora/wordnet", "wordnet")
+
+
+# ============================================================
+# NLP CONFIGURATION
+# ============================================================
+
+STOP_WORDS = set(stopwords.words("english"))
+
+IMPORTANT_WORDS = {
+    "won",
+    "win",
+    "free",
+    "prize",
+    "urgent",
+    "claim",
+    "click",
+    "offer",
+    "money",
+    "account",
+    "password",
+    "bank",
+    "verify",
+    "refund",
+    "login",
+    "security",
+    "confirm",
+    "not",
+    "no",
+    "never",
+}
+
+STOP_WORDS = STOP_WORDS - IMPORTANT_WORDS
+
+LEMMATIZER = WordNetLemmatizer()
 
 
 # Check required resources
