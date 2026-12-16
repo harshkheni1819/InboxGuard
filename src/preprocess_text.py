@@ -1,7 +1,5 @@
 
 import re
-import os
-import tempfile
 from pathlib import Path
 
 import nltk
@@ -25,63 +23,28 @@ OUTPUT_FILE = (
 )
 
 
-
-
 # ============================================================
 # NLTK RESOURCE SETUP
 # ============================================================
 
-# Use the user's private home directory instead of /tmp.
-NLTK_DATA_DIR = Path.home() / "nltk_data"
+# Load NLTK datasets bundled inside the project.
+NLTK_DATA_DIR = PROJECT_ROOT / "nltk_data"
 
-NLTK_DATA_DIR.mkdir(parents=True, exist_ok=True)
-
-# Restrict directory permissions (owner only).
-os.chmod(NLTK_DATA_DIR, 0o700)
-
-# Register the directory with NLTK.
 if str(NLTK_DATA_DIR) not in nltk.data.path:
     nltk.data.path.insert(0, str(NLTK_DATA_DIR))
 
 
-def ensure_nltk_resource(resource, package):
-    """
-    Check whether an NLTK resource exists.
-    Download it only if missing.
-    """
-
+# Verify that required datasets are available.
+for resource in ["corpora/stopwords", "corpora/wordnet"]:
     try:
         nltk.data.find(resource)
-        return
-
-    except LookupError:
-        print(f"Downloading NLTK resource: {package}")
-
-    downloaded = nltk.download(
-        package,
-        download_dir=str(NLTK_DATA_DIR),
-        quiet=True
-    )
-
-    if not downloaded:
-        raise RuntimeError(
-            f"NLTK download failed: {package}"
-        )
-
-    try:
-        nltk.data.find(resource)
-
     except LookupError as error:
         raise RuntimeError(
-            f"NLTK resource is still unavailable: {package}"
+            f"Required NLTK dataset is missing: {resource}. "
+            "Check the nltk_data/corpora directory."
         ) from error
 
 
-# Ensure required resources exist.
-ensure_nltk_resource("corpora/stopwords", "stopwords")
-ensure_nltk_resource("corpora/wordnet", "wordnet")
-
-
 # ============================================================
 # NLP CONFIGURATION
 # ============================================================
@@ -111,82 +74,7 @@ IMPORTANT_WORDS = {
     "never",
 }
 
-STOP_WORDS = STOP_WORDS - IMPORTANT_WORDS
-
-LEMMATIZER = WordNetLemmatizer()
-
-
-
-# ============================================================
-# NLP CONFIGURATION
-# ============================================================
-
-STOP_WORDS = set(stopwords.words("english"))
-
-IMPORTANT_WORDS = {
-    "won",
-    "win",
-    "free",
-    "prize",
-    "urgent",
-    "claim",
-    "click",
-    "offer",
-    "money",
-    "account",
-    "password",
-    "bank",
-    "verify",
-    "refund",
-    "login",
-    "security",
-    "confirm",
-    "not",
-    "no",
-    "never",
-}
-
-STOP_WORDS = STOP_WORDS - IMPORTANT_WORDS
-
-LEMMATIZER = WordNetLemmatizer()
-
-
-# Check required resources
-ensure_nltk_resource("corpora/stopwords", "stopwords")
-ensure_nltk_resource("corpora/wordnet", "wordnet")
-
-
-# ============================================================
-# NLP CONFIGURATION
-# ============================================================
-
-STOP_WORDS = set(stopwords.words("english"))
-
-# Preserve important words that can indicate spam.
-IMPORTANT_WORDS = {
-    "won",
-    "win",
-    "free",
-    "prize",
-    "urgent",
-    "claim",
-    "click",
-    "offer",
-    "money",
-    "account",
-    "password",
-    "bank",
-    "verify",
-    "refund",
-    "login",
-    "security",
-    "confirm",
-    "not",
-    "no",
-    "never",
-}
-
-# Remove important spam-related words from stopwords.
+# Preserve important spam-related words.
 STOP_WORDS = STOP_WORDS - IMPORTANT_WORDS
 
 LEMMATIZER = WordNetLemmatizer()
@@ -239,14 +127,7 @@ def lemmatize_tokens(tokens):
 
 def preprocess_text(text):
     """
-    Complete text preprocessing pipeline.
-
-    Steps:
-    1. Convert to lowercase.
-    2. Remove special characters.
-    3. Tokenize.
-    4. Remove stopwords.
-    5. Lemmatize.
+    Complete email text preprocessing pipeline.
     """
 
     text = convert_to_lowercase(text)
@@ -267,7 +148,7 @@ def preprocess_text(text):
 # ============================================================
 
 def process_dataset():
-    """Preprocess subject and body columns in the email dataset."""
+    """Preprocess subject and body columns."""
 
     if not INPUT_FILE.exists():
         raise FileNotFoundError(
@@ -286,9 +167,13 @@ def process_dataset():
 
     print("Starting email text preprocessing...")
 
-    df["subject"] = df["subject"].fillna("").apply(preprocess_text)
+    df["subject"] = (
+        df["subject"].fillna("").apply(preprocess_text)
+    )
 
-    df["body"] = df["body"].fillna("").apply(preprocess_text)
+    df["body"] = (
+        df["body"].fillna("").apply(preprocess_text)
+    )
 
     OUTPUT_FILE.parent.mkdir(
         parents=True,
