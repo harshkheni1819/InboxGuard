@@ -32,7 +32,16 @@ NLTK_DATA_DIR = PROJECT_ROOT / "nltk_data"
 
 if str(NLTK_DATA_DIR) not in nltk.data.path:
     nltk.data.path.insert(0, str(NLTK_DATA_DIR))
-
+print("========== NLTK CLOUD DEBUG ==========")
+print("PROJECT_ROOT:", PROJECT_ROOT)
+print("NLTK_DATA_DIR:", NLTK_DATA_DIR)
+print("NLTK_DATA_DIR exists:", NLTK_DATA_DIR.exists())
+print("Corpora directory exists:", (NLTK_DATA_DIR / "corpora").exists())
+print("Stopwords directory exists:", (NLTK_DATA_DIR / "corpora" / "stopwords").exists())
+print("English file exists:", (NLTK_DATA_DIR / "corpora" / "stopwords" / "english").exists())
+print("WordNet directory exists:", (NLTK_DATA_DIR / "corpora" / "wordnet").exists())
+print("NLTK search paths:", nltk.data.path)
+print("======================================")
 
 # Verify that required datasets are available.
 for resource in ["corpora/stopwords", "corpora/wordnet"]:
