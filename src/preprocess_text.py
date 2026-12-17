@@ -24,13 +24,12 @@ OUTPUT_FILE = PROJECT_ROOT / "data" / "processed" / "preprocessed_emails.csv"
 # NLTK RESOURCE SETUP
 # ============================================================
 
-# Original NLTK datasets bundled inside the project.
+# NLTK datasets bundled in the GitHub repository.
 NLTK_DATA_DIR = PROJECT_ROOT / "nltk_data"
 
-# Private directory owned by the app user.
+# Private runtime directory owned by the application user.
 PRIVATE_NLTK_DATA_DIR = Path.home() / ".inboxguard_nltk_data"
 
-# Check that the bundled datasets exist.
 STOPWORDS_SOURCE = (
     NLTK_DATA_DIR / "corpora" / "stopwords" / "english"
 )
@@ -39,46 +38,63 @@ WORDNET_SOURCE = (
     NLTK_DATA_DIR / "corpora" / "wordnet" / "data.noun"
 )
 
+# Verify bundled datasets.
 if not STOPWORDS_SOURCE.is_file():
     raise RuntimeError(
-        "Bundled NLTK stopwords dataset is missing. "
-        "Expected: nltk_data/corpora/stopwords/english"
+        "Bundled NLTK stopwords dataset is missing."
     )
 
 if not WORDNET_SOURCE.is_file():
     raise RuntimeError(
-        "Bundled NLTK WordNet dataset is missing. "
-        "Expected: nltk_data/corpora/wordnet/data.noun"
+        "Bundled NLTK WordNet dataset is missing."
     )
 
-# Check whether the private copy is complete.
-PRIVATE_STOPWORDS = (
-    PRIVATE_NLTK_DATA_DIR / "corpora" / "stopwords" / "english"
+
+def secure_nltk_permissions(directory):
+    """
+    Restrict access to every directory and file so NLTK
+    does not reject the resources as writable by others.
+    """
+
+    directory = Path(directory)
+
+    # Secure nested directories and files.
+    for current_path in directory.rglob("*"):
+        if current_path.is_dir():
+            os.chmod(current_path, 0o700)
+        elif current_path.is_file():
+            os.chmod(current_path, 0o600)
+
+    # Secure the top-level directory last.
+    os.chmod(directory, 0o700)
+
+
+# Create the private directory.
+PRIVATE_NLTK_DATA_DIR.mkdir(
+    parents=True,
+    exist_ok=True
 )
 
-PRIVATE_WORDNET = (
-    PRIVATE_NLTK_DATA_DIR / "corpora" / "wordnet" / "data.noun"
+# Copy the bundled datasets into the private directory.
+# This also refreshes any incomplete or outdated copy.
+shutil.copytree(
+    NLTK_DATA_DIR,
+    PRIVATE_NLTK_DATA_DIR,
+    dirs_exist_ok=True
 )
 
-# Copy bundled datasets into the private directory when needed.
-if not PRIVATE_STOPWORDS.is_file() or not PRIVATE_WORDNET.is_file():
-    shutil.copytree(
-        NLTK_DATA_DIR,
-        PRIVATE_NLTK_DATA_DIR,
-        dirs_exist_ok=True
-    )
+# Secure all copied directories and files.
+secure_nltk_permissions(PRIVATE_NLTK_DATA_DIR)
 
-# Ensure the private directory exists and restrict its permissions.
-PRIVATE_NLTK_DATA_DIR.mkdir(parents=True, exist_ok=True)
-os.chmod(PRIVATE_NLTK_DATA_DIR, 0o700)
-
-# Tell NLTK to search the private directory first.
+# Add the private directory to NLTK's search path.
 private_nltk_path = str(PRIVATE_NLTK_DATA_DIR)
 
-if private_nltk_path not in nltk.data.path:
-    nltk.data.path.insert(0, private_nltk_path)
+if private_nltk_path in nltk.data.path:
+    nltk.data.path.remove(private_nltk_path)
 
-# Verify that NLTK can load both resources.
+nltk.data.path.insert(0, private_nltk_path)
+
+# Verify both resources.
 nltk.data.find("corpora/stopwords")
 nltk.data.find("corpora/wordnet")
 
@@ -89,7 +105,6 @@ nltk.data.find("corpora/wordnet")
 
 STOP_WORDS = set(stopwords.words("english"))
 
-# Important words that should not be removed during preprocessing.
 IMPORTANT_WORDS = {
     "won",
     "win",
@@ -207,7 +222,6 @@ def process_dataset():
 
     print(f"Original dataset size: {len(df)}")
 
-    # Handle missing subject and body values.
     df["subject"] = df["subject"].fillna("")
     df["body"] = df["body"].fillna("")
 
@@ -217,7 +231,6 @@ def process_dataset():
     print("Preprocessing email bodies...")
     df["body"] = df["body"].apply(preprocess_text)
 
-    # Create the output directory if it does not exist.
     OUTPUT_FILE.parent.mkdir(
         parents=True,
         exist_ok=True
