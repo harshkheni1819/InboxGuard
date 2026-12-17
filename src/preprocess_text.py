@@ -1,5 +1,7 @@
 
+import os
 import re
+import shutil
 from pathlib import Path
 
 import nltk
@@ -14,44 +16,71 @@ from nltk.stem import WordNetLemmatizer
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
-INPUT_FILE = (
-    PROJECT_ROOT / "data" / "processed" / "clean_emails.csv"
-)
-
-OUTPUT_FILE = (
-    PROJECT_ROOT / "data" / "processed" / "preprocessed_emails.csv"
-)
+INPUT_FILE = PROJECT_ROOT / "data" / "processed" / "clean_emails.csv"
+OUTPUT_FILE = PROJECT_ROOT / "data" / "processed" / "preprocessed_emails.csv"
 
 
 # ============================================================
 # NLTK RESOURCE SETUP
 # ============================================================
 
-# Load NLTK datasets bundled inside the project.
+# Original NLTK datasets bundled inside the project.
 NLTK_DATA_DIR = PROJECT_ROOT / "nltk_data"
 
-if str(NLTK_DATA_DIR) not in nltk.data.path:
-    nltk.data.path.insert(0, str(NLTK_DATA_DIR))
-print("========== NLTK CLOUD DEBUG ==========")
-print("PROJECT_ROOT:", PROJECT_ROOT)
-print("NLTK_DATA_DIR:", NLTK_DATA_DIR)
-print("NLTK_DATA_DIR exists:", NLTK_DATA_DIR.exists())
-print("Corpora directory exists:", (NLTK_DATA_DIR / "corpora").exists())
-print("Stopwords directory exists:", (NLTK_DATA_DIR / "corpora" / "stopwords").exists())
-print("English file exists:", (NLTK_DATA_DIR / "corpora" / "stopwords" / "english").exists())
-print("WordNet directory exists:", (NLTK_DATA_DIR / "corpora" / "wordnet").exists())
-print("NLTK search paths:", nltk.data.path)
-print("======================================")
+# Private directory owned by the app user.
+PRIVATE_NLTK_DATA_DIR = Path.home() / ".inboxguard_nltk_data"
 
-# Verify that required datasets are available.
-for resource in ["corpora/stopwords", "corpora/wordnet"]:
-    try:
-        nltk.data.find(resource)
-    except LookupError as error:
-        raise RuntimeError(
-            f"Required NLTK dataset is missing: {resource}. "
-            "Check the nltk_data/corpora directory."
-        ) from error
+# Check that the bundled datasets exist.
+STOPWORDS_SOURCE = (
+    NLTK_DATA_DIR / "corpora" / "stopwords" / "english"
+)
+
+WORDNET_SOURCE = (
+    NLTK_DATA_DIR / "corpora" / "wordnet" / "data.noun"
+)
+
+if not STOPWORDS_SOURCE.is_file():
+    raise RuntimeError(
+        "Bundled NLTK stopwords dataset is missing. "
+        "Expected: nltk_data/corpora/stopwords/english"
+    )
+
+if not WORDNET_SOURCE.is_file():
+    raise RuntimeError(
+        "Bundled NLTK WordNet dataset is missing. "
+        "Expected: nltk_data/corpora/wordnet/data.noun"
+    )
+
+# Check whether the private copy is complete.
+PRIVATE_STOPWORDS = (
+    PRIVATE_NLTK_DATA_DIR / "corpora" / "stopwords" / "english"
+)
+
+PRIVATE_WORDNET = (
+    PRIVATE_NLTK_DATA_DIR / "corpora" / "wordnet" / "data.noun"
+)
+
+# Copy bundled datasets into the private directory when needed.
+if not PRIVATE_STOPWORDS.is_file() or not PRIVATE_WORDNET.is_file():
+    shutil.copytree(
+        NLTK_DATA_DIR,
+        PRIVATE_NLTK_DATA_DIR,
+        dirs_exist_ok=True
+    )
+
+# Ensure the private directory exists and restrict its permissions.
+PRIVATE_NLTK_DATA_DIR.mkdir(parents=True, exist_ok=True)
+os.chmod(PRIVATE_NLTK_DATA_DIR, 0o700)
+
+# Tell NLTK to search the private directory first.
+private_nltk_path = str(PRIVATE_NLTK_DATA_DIR)
+
+if private_nltk_path not in nltk.data.path:
+    nltk.data.path.insert(0, private_nltk_path)
+
+# Verify that NLTK can load both resources.
+nltk.data.find("corpora/stopwords")
+nltk.data.find("corpora/wordnet")
 
 
 # ============================================================
@@ -60,6 +89,7 @@ for resource in ["corpora/stopwords", "corpora/wordnet"]:
 
 STOP_WORDS = set(stopwords.words("english"))
 
+# Important words that should not be removed during preprocessing.
 IMPORTANT_WORDS = {
     "won",
     "win",
@@ -95,30 +125,23 @@ LEMMATIZER = WordNetLemmatizer()
 
 def convert_to_lowercase(text):
     """Convert text to lowercase."""
-
-    if not isinstance(text, str):
-        return ""
-
-    return text.lower()
+    return str(text).lower()
 
 
 def remove_special_characters(text):
-    """Remove special characters while preserving spaces."""
-
+    """Remove special characters and extra spaces."""
     text = re.sub(r"[^a-zA-Z0-9\s]", " ", text)
-
-    return re.sub(r"\s+", " ", text).strip()
+    text = re.sub(r"\s+", " ", text)
+    return text.strip()
 
 
 def tokenize_text(text):
     """Split text into individual words."""
-
     return text.split()
 
 
 def remove_stopwords(tokens):
-    """Remove common English words except important spam words."""
-
+    """Remove common English stopwords."""
     return [
         word for word in tokens
         if word not in STOP_WORDS
@@ -126,8 +149,7 @@ def remove_stopwords(tokens):
 
 
 def lemmatize_tokens(tokens):
-    """Convert words into their base forms."""
-
+    """Convert words to their base form."""
     return [
         LEMMATIZER.lemmatize(word)
         for word in tokens
@@ -136,17 +158,23 @@ def lemmatize_tokens(tokens):
 
 def preprocess_text(text):
     """
-    Complete email text preprocessing pipeline.
+    Apply complete text preprocessing:
+    1. Convert to lowercase.
+    2. Remove special characters.
+    3. Tokenize text.
+    4. Remove stopwords while preserving important words.
+    5. Apply lemmatization.
+    6. Join tokens back into a string.
     """
 
-    text = convert_to_lowercase(text)
+    if pd.isna(text):
+        return ""
 
+    text = convert_to_lowercase(text)
     text = remove_special_characters(text)
 
     tokens = tokenize_text(text)
-
     tokens = remove_stopwords(tokens)
-
     tokens = lemmatize_tokens(tokens)
 
     return " ".join(tokens)
@@ -157,7 +185,9 @@ def preprocess_text(text):
 # ============================================================
 
 def process_dataset():
-    """Preprocess subject and body columns."""
+    """Preprocess the email dataset and save the output."""
+
+    print("Loading email dataset...")
 
     if not INPUT_FILE.exists():
         raise FileNotFoundError(
@@ -171,19 +201,23 @@ def process_dataset():
     for column in required_columns:
         if column not in df.columns:
             raise ValueError(
-                f"Required column '{column}' is missing."
+                f"Required column '{column}' is missing "
+                "from the input dataset."
             )
 
-    print("Starting email text preprocessing...")
+    print(f"Original dataset size: {len(df)}")
 
-    df["subject"] = (
-        df["subject"].fillna("").apply(preprocess_text)
-    )
+    # Handle missing subject and body values.
+    df["subject"] = df["subject"].fillna("")
+    df["body"] = df["body"].fillna("")
 
-    df["body"] = (
-        df["body"].fillna("").apply(preprocess_text)
-    )
+    print("Preprocessing email subjects...")
+    df["subject"] = df["subject"].apply(preprocess_text)
 
+    print("Preprocessing email bodies...")
+    df["body"] = df["body"].apply(preprocess_text)
+
+    # Create the output directory if it does not exist.
     OUTPUT_FILE.parent.mkdir(
         parents=True,
         exist_ok=True
@@ -192,12 +226,8 @@ def process_dataset():
     df.to_csv(OUTPUT_FILE, index=False)
 
     print("\nPreprocessing completed successfully!")
-
-    print(f"Total emails processed: {len(df)}")
-
-    print(f"Output saved to: {OUTPUT_FILE}")
-
-    return df
+    print(f"Processed dataset size: {len(df)}")
+    print(f"Saved file: {OUTPUT_FILE}")
 
 
 # ============================================================
